@@ -1,0 +1,5 @@
+# Alleen api.php is van buitenaf bereikbaar. config.php (met wachtwoorden) en de andere bestanden niet.
+Require all denied
+<Files "api.php">
+  Require all granted
+</Files>
