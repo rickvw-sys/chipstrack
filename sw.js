@@ -1,6 +1,6 @@
 // Chipstrack service worker: offline-schil, pushmeldingen en openen van een check-in bij een tik op een melding.
-var CACHE = "chipstrack-v19";
-var SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "privacy.html", "voorwaarden.html"];
+var CACHE = "chipstrack-v20";
+var SHELL = ["./", "index.html", "db.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "privacy.html", "voorwaarden.html"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(
@@ -18,13 +18,14 @@ self.addEventListener("activate", function (e) {
   );
 });
 
-// Alleen bestanden van de app zelf; Supabase, lettertypen en andere diensten gaan altijd rechtstreeks via het netwerk.
+// Alleen bestanden van de app zelf; de server (server/api.php), lettertypen en andere diensten gaan altijd rechtstreeks via het netwerk.
 self.addEventListener("fetch", function (e) {
   var req = e.request;
   if (req.method !== "GET") return;
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.slice(-6) === "/sw.js") return;
+  if (url.pathname.indexOf("/server/") === 0) return;
   if (req.mode === "navigate") {
     // Eerst het netwerk (altijd de nieuwste app), anders de opgeslagen versie.
     e.respondWith(

@@ -1,27 +1,12 @@
 <?php
-// Chipstrack: uitnodigingspagina (/u/<gebruikersnaam>), versie voor Plesk/PHP.
+// Chipstrack: uitnodigingspagina (/u/<gebruikersnaam>), versie voor Plesk/PHP met eigen MySQL-database.
 // Geeft in WhatsApp, Instagram, X enz. een voorbeeldkaart met naam, aantal check-ins en favoriete chips,
 // en stuurt mensen daarna door naar de app. Leest alleen wat ook zonder account zichtbaar is.
-$SB   = "https://cjnixgeeqsezrepwkwfm.supabase.co";
-$KEY  = "sb_publishable_7_ECMcbL-K_Ma-EvzBVeqw_EfH9EgKC";
+require_once __DIR__ . '/server/lib.php';
 $HOST = preg_replace('/[^a-z0-9.\-]/i', '', $_SERVER['HTTP_HOST'] ?? 'app.chipstrack.nl');
 $SITE = "https://" . $HOST;
 
 function esc($s) { return htmlspecialchars((string)($s ?? ""), ENT_QUOTES, 'UTF-8'); }
-function http($url, $head = false, $key = null) {
-    $ch = curl_init($url);
-    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 4, CURLOPT_FOLLOWLOCATION => false, CURLOPT_NOBODY => $head,
-        CURLOPT_HTTPHEADER => $key ? ["apikey: $key", "Authorization: Bearer $key"] : []]);
-    $body = curl_exec($ch);
-    $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
-    return [$code, $body];
-}
-function rest($path) {
-    global $SB, $KEY;
-    [$code, $body] = http("$SB/rest/v1/$path", false, $KEY);
-    return $code === 200 ? json_decode($body, true) : null;
-}
 
 $TXT = [
   "nl" => ["title" => "%s nodigt je uit voor Chipstrack", "fav" => "favoriet", "avg" => "gemiddeld", "ci1" => "check-in", "ciN" => "check-ins",
@@ -41,28 +26,26 @@ $target = "/?u=" . rawurlencode($un) . ($lang === "en" ? "&lang=en" : "");
 $title = $T["missing"]; $desc = $T["plain"]; $image = "$SITE/icon-512.png"; $found = false;
 
 if ($valid) {
-    // ilike gebruikt _ als jokerteken; daarom daarna exact (hoofdletterloos) vergelijken
-    $rows = rest("profiles?username=ilike." . rawurlencode($un) . "&select=id,username&limit=5");
-    $pf = null;
-    foreach (($rows ?: []) as $r) { if (strtolower($r["username"]) === strtolower($un)) { $pf = $r; break; } }
+    $pf = null; $cs = [];
+    try {
+        $pf = q1("SELECT id, username FROM profiles WHERE username = ?", [$un]);
+        if ($pf) $cs = q("SELECT rating, product_id FROM checkins WHERE user_id = ? ORDER BY rating DESC LIMIT 1000", [$pf["id"]])->fetchAll();
+    } catch (Throwable $e) {}
     if ($pf) {
         $name = $pf["username"];
-        $cs = rest("checkins?user_id=eq." . $pf["id"] . "&select=rating,product_id&order=rating.desc&limit=1000") ?: [];
         $n = count($cs);
         $title = sprintf($T["title"], $name);
         $desc = sprintf($T["follow"], $name);
         if ($n > 0) {
             $avg = array_sum(array_map(fn($c) => (float)$c["rating"], $cs)) / $n;
             $fav = "";
-            $pr = rest("products?id=eq." . $cs[0]["product_id"] . "&select=brand,flavor&limit=1");
-            if ($pr && $pr[0]) $fav = trim(($pr[0]["brand"] ?? "") . " " . ($pr[0]["flavor"] ?? ""));
+            $pr = q1("SELECT brand, flavor FROM products WHERE id = ?", [$cs[0]["product_id"]]);
+            if ($pr) $fav = trim(($pr["brand"] ?? "") . " " . ($pr["flavor"] ?? ""));
             $dec = $lang === "en" ? "." : ",";
             $desc = "$n " . ($n === 1 ? $T["ci1"] : $T["ciN"]) . " · " . $T["avg"] . " " . number_format($avg, 1, $dec, "") . " ★"
                   . ($fav !== "" ? " · " . $T["fav"] . ": $fav" : "") . ". " . sprintf($T["follow"], $name);
         }
-        $og = "$SB/storage/v1/object/public/photos/" . $pf["id"] . "/og_invite.jpg";
-        [$oc] = http($og, true);
-        if ($oc === 200) $image = $og . "?v=" . $n;
+        if (is_file(__DIR__ . "/photos/" . $pf["id"] . "/og_invite.jpg")) $image = "$SITE/photos/" . $pf["id"] . "/og_invite.jpg?v=" . $n;
         $found = true;
     }
 }
