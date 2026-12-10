@@ -1,0 +1,7 @@
+# Nooit in GitHub (deze repository is openbaar):
+server/config.php
+*.sql
+fotos_ophalen.php
+# Foto's van gebruikers staan alleen op de server
+photos/*
+!photos/.htaccess
