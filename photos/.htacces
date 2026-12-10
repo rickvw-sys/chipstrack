@@ -1,0 +1,9 @@
+# Map met geüploade foto's: alleen afbeeldingen tonen, nooit scripts uitvoeren.
+Options -Indexes -ExecCGI
+<FilesMatch "(?i)\.(php\d?|phtml|phar|pht|cgi|pl|py|sh|htm|html|svg|js)$">
+  Require all denied
+</FilesMatch>
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set Cache-Control "public, max-age=604800"
+</IfModule>
