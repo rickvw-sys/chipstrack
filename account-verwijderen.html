@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Account verwijderen - Chipstrack</title>
+<meta name="robots" content="index,follow">
+<style>
+:root{--bg:#fff;--ink:#141414;--mut:#5c5c55;--acc:#ffc20e}
+@media (prefers-color-scheme:dark){:root{--bg:#141414;--ink:#f4f4f0;--mut:#b5b5ab}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--acc);color:#141414;padding:20px max(16px,env(safe-area-inset-left))}
+header div{max-width:720px;margin:0 auto;font-weight:800;font-size:1.3rem}
+main{max-width:720px;margin:0 auto;padding:24px max(16px,env(safe-area-inset-left)) 48px}
+h1{font-size:1.7rem;line-height:1.2;margin:0 0 4px}h2{font-size:1.1rem;margin:26px 0 6px}
+p,ul{margin:0 0 10px}ul{padding-left:20px}.mut{color:var(--mut);font-size:.9rem}a{color:inherit}
+</style></head><body>
+<header><div>Chipstrack</div></header>
+<main>
+<h1>Account verwijderen</h1>
+<p class="mut">Chipstrack &middot; laatst bijgewerkt: 11 december 2026</p>
+<p>Je kunt je Chipstrack-account en de bijbehorende gegevens op elk moment laten verwijderen. Dat kan op twee manieren.</p>
+<h2>1. Zelf, in de app (direct)</h2>
+<ul>
+<li>Open de Chipstrack-app en log in.</li>
+<li>Ga naar <b>Profiel</b> en kies <b>Profiel bewerken</b>.</li>
+<li>Tik op <b>Account verwijderen</b> en bevestig.</li>
+</ul>
+<p>Je account en gegevens worden direct verwijderd.</p>
+<h2>2. Via e-mail</h2>
+<p>Kun je niet meer inloggen of lukt het niet in de app? Mail naar <b id="mail"></b> vanaf het e-mailadres van je account en vermeld je gebruikersnaam. We verwijderen je account dan binnen 30 dagen en laten je weten wanneer dat gebeurd is.</p>
+<h2>Wat wordt verwijderd?</h2>
+<ul>
+<li>Je account: gebruikersnaam, e-mailadres, wachtwoord, land, naam en profielfoto.</li>
+<li>Al je check-ins, met foto's, scores, recensies en plaatsnamen.</li>
+<li>Je likes, reacties, tags, volgrelaties (wie jij volgt en wie jou volgt) en geblokkeerde gebruikers.</li>
+<li>Je wishlist en je lijsten.</li>
+<li>Meldingen die je hebt ingediend en meldingen over jouw account.</li>
+<li>Je instellingen en gegevens voor pushmeldingen.</li>
+</ul>
+<h2>Wat blijft bewaard?</h2>
+<ul>
+<li><b>Chips die je aan de database hebt toegevoegd</b> (merk, variant, smaak, verpakking en barcode) blijven staan, zodat andere gebruikers ze kunnen blijven inchecken. Ze zijn niet meer aan jou gekoppeld. Een foto die jij bij zo'n product plaatste, wordt verwijderd.</li>
+<li><b>Back-ups</b> van de server kunnen je gegevens nog maximaal 30 dagen bevatten. Daarna worden ze automatisch overschreven.</li>
+</ul>
+<p>Vragen? Mail naar het adres hierboven of lees onze <a href="privacy.html">privacyverklaring</a>.</p>
+<p class="mut">&copy; 2026 Chipstrack. Alle rechten voorbehouden.</p>
+</main>
+<script>
+// Vul hier je e-mailadres in voor privacyvragen (verschijnt in de tekst hierboven).
+var PRIVACY_EMAIL="info@chipstrack.nl";
+(function(){var m=document.getElementById("mail");if(!m)return;
+ if(PRIVACY_EMAIL&&PRIVACY_EMAIL.indexOf("@")>0){var a=document.createElement("a");a.href="mailto:"+PRIVACY_EMAIL;a.textContent=PRIVACY_EMAIL;m.textContent="";m.appendChild(a)}
+ else{m.parentNode.innerHTML=m.parentNode.innerHTML.replace(/Mail naar <b id="mail"><\/b>/,"Neem contact op met de beheerder van Chipstrack")}})();
+</script>
+</body></html>
