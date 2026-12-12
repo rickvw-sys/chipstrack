@@ -1,8 +1,11 @@
 [{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "nl.chipstrack.app.twa",
-        "sha256_cert_fingerprints": ["DE:00:67:3E:F3:A0:6D:CF:65:32:8C:A2:09:00:85:C9:50:CF:88:5B:36:49:96:5C:0B:40:65:3F:B5:D9:8F:32"]
-      }
-    }]
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "nl.chipstrack.app.twa",
+    "sha256_cert_fingerprints": [
+      "DE:00:67:3E:F3:A0:6D:CF:65:32:8C:A2:09:00:85:C9:50:CF:88:5B:36:49:96:5C:0B:40:65:3F:B5:D9:8F:32",
+      "F6:84:16:AE:35:92:A9:86:F5:BE:DE:14:75:2B:F5:87:2B:5B:96:E6:41:D9:CC:D7:DB:F4:34:DD:62:14:BB:93"
+    ]
+  }
+}]
