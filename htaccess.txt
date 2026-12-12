@@ -8,6 +8,12 @@ RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 # Deellink met voorbeeldkaart: /c/<id> -> c.php
 RewriteRule ^c/([^/]+)/?$ c.php?id=$1 [L,QSA]
 
+# Publieke chipspagina: /chips/<id>-<naam> -> p.php
+RewriteRule ^chips/([0-9a-fA-F-]{36})(-[^/]*)?/?$ p.php?id=$1 [L,QSA]
+
+# Sitemap
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
+
 # Uitnodigingslink met voorbeeldkaart: /u/<gebruikersnaam> -> u.php
 RewriteRule ^u/([^/]+)/?$ u.php?u=$1 [L,QSA]
 
@@ -19,6 +25,9 @@ RewriteRule ^u/([^/]+)/?$ u.php?u=$1 [L,QSA]
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set Permissions-Policy "camera=(self), geolocation=(self), microphone=(), payment=(), usb=(), bluetooth=()"
 
+  <FilesMatch "^(index\.html|manifest\.webmanifest)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
   <Files "sw.js">
     Header set Cache-Control "no-cache"
     Header set Service-Worker-Allowed "/"
