@@ -593,6 +593,28 @@ label .lh{display:block;font-weight:500;font-size:.78rem;color:var(--mut);margin
 .ntx small{display:block;margin-top:3px;opacity:.65;font-size:.82rem}
 .nt2.new .ntx small{opacity:1;color:#9a6a00;font-weight:700}
 .ndot{width:11px;height:11px;border-radius:50%;background:#ffb800;flex:none}
+
+.zstk{background:#141414;color:#fff;display:flex;gap:14px;align-items:center}
+.zstk .zsn{text-align:center;width:84px;flex:none}.zstk .zsn i{font-style:normal;font-size:30px;line-height:1;display:block}
+.zstk .zsn b{display:block;font-size:44px;line-height:1;color:#ffc20e}.zstk .zsn small{font-size:12px;opacity:.75}
+.zstk .zsb{flex:1;min-width:0}.zstk .zsb .name{color:#fff}.zstk .zsb p{font-size:12.5px;opacity:.7;margin:3px 0 10px}
+.zstk .zdts,.zmsd{display:flex;gap:5px;flex-wrap:wrap}.zdts i,.zmsd i{display:inline-block;width:20px;height:20px;border-radius:50%;background:#ffffff33}
+.zdts i.on,.zmsd i.on{background:#ffc20e;box-shadow:inset 0 0 0 2px #141414}.zmsd i{background:#e9e7df}
+.zstk .zrec{font-size:11.5px;opacity:.6;margin-top:6px}
+.zgl{display:flex;gap:16px;align-items:center}
+.zgl .zrg{width:92px;height:92px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center}
+.zgl .zrg div{width:70px;height:70px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.zgl .zrg b{font-size:26px;line-height:1}.zgl .zrg small{font-size:10px;opacity:.6}
+.zgl .zgb{flex:1;min-width:0}.zgl .zgb p{font-size:13px;opacity:.7;margin:2px 0 8px}
+.zgl .zgb button{background:#ffc20e;color:#141414;border-radius:12px;padding:6px 12px;font-weight:800;font-size:12.5px}
+.zgopt{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.zgopt button{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:14px;background:#f3f2ec;font-weight:800;font-size:18px}.zgopt button.on{background:#ffc20e}
+.zchg{background:#ffc20e;color:#141414;border-radius:24px;padding:16px;margin-bottom:14px;box-shadow:inset 0 0 0 3px #141414,5px 5px 0 #141414}
+.zchg .zck{font-size:11px;font-weight:800;letter-spacing:.09em;opacity:.7}.zchg .zct{font-size:23px;font-weight:800;line-height:1.1;margin:4px 0 5px}.zchg .zcd{font-size:13px;opacity:.85;margin-bottom:12px}
+.zchg .zcr{display:flex;align-items:center;gap:10px}.zchg .zcs{display:flex}.zchg .zcs .av{width:30px;height:30px;font-size:12px;border:2px solid #ffc20e;margin-left:-9px}.zchg .zcs .av:first-child{margin-left:0}
+.zchg .zcx{font-size:12.5px;flex:1}.zchg .zcb{background:#141414;color:#ffc20e;border-radius:13px;padding:8px 14px;font-weight:800;font-size:13.5px}
+.zchg .zcm{margin-top:10px;background:#fff8;border-radius:14px;padding:8px 10px;font-size:13px}
+.zmsh{text-align:center;padding:6px 4px 8px}.zmsh .zmc{width:112px;height:112px;border-radius:50%;margin:0 auto 10px;background:#ffc20e;box-shadow:0 0 0 6px #fff,0 0 0 10px #141414;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.zmsh .zmc i{font-style:normal;font-size:38px;line-height:1}.zmsh .zmc b{font-size:30px;line-height:1}.zmsh h3{font-size:24px;margin:8px 0 4px}.zmsh p{opacity:.7;margin:0 0 14px}.zmsh .zmsd{justify-content:center;margin-bottom:16px}
 </style>
 </head>
 <body>
@@ -840,6 +862,71 @@ function heroHtml(pr,a,v,tag,ns){
   var im=a.img;
   return '<'+(tag==="div"?'div':'button data-chip="'+pr.id+'"')+' class="hero'+(im?"":" noimg")+'">'+(im?'<span class="hbg" style="background-image:url('+im+')"></span>':'')+heroInner(pr,a,v,ns)+'</'+(tag==="div"?'div':'button')+'>';
 }
+/* ---------- reeks, weekdoel en uitdaging van de week ---------- */
+function X2(a,b){return LANG==="en"?b:a}
+function wkStart(t){var d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime()}
+function wkAdd(t,k){var d=new Date(t);d.setDate(d.getDate()+7*k);return d.getTime()}
+function streakInfo(){
+  var ws={},cur=wkStart(Date.now());
+  D.posts.forEach(function(p){if(p.uid===uid){var k=wkStart(p.ts);ws[k]=(ws[k]||0)+1}});
+  var done=!!ws[cur],t=done?cur:wkAdd(cur,-1),n=0;
+  while(ws[t]){n++;t=wkAdd(t,-1)}
+  var ks=Object.keys(ws).map(Number).sort(function(a,b){return a-b}),rec=0,run=0,prev=null;
+  ks.forEach(function(k){run=(prev!==null&&wkAdd(prev,1)===k)?run+1:1;prev=k;if(run>rec)rec=run});
+  return{n:n,rec:Math.max(rec,n),done:done,week:ws[cur]||0}
+}
+function getGoal(){try{var g=+localStorage.getItem("ct_goal");if(g>=1&&g<=7)return g}catch(e){}return 3}
+function dotsHtml(n,cls){var m=Math.max(8,Math.ceil((n+1)/4)*4),h="";for(var i=0;i<m;i++)h+='<i'+(i<n?' class="on"':'')+'></i>';return '<div class="'+cls+'">'+h+'</div>'}
+function streakCards(){
+  var st=streakInfo(),g=getGoal(),pct=Math.min(1,st.week/g)*360,left=g-st.week;
+  var msg=st.n===0?X2("Begin een reeks: check deze week een chips in.","Start a streak: check in a chips this week."):st.done?X2("Je reeks staat vast voor deze week.","Your streak is safe for this week."):X2("Check deze week nog 1 keer in om je reeks vast te houden.","Check in once more this week to keep your streak.");
+  var h='<div class="card zstk"><div class="zsn"><i>🔥</i><b>'+st.n+'</b><small>'+(st.n===1?X2("week op rij","week in a row"):X2("weken op rij","weeks in a row"))+'</small></div><div class="zsb"><div class="name">'+(st.n>=3?X2("Mooie reeks!","Nice streak!"):X2("Reeks","Streak"))+'</div><p>'+msg+'</p>'+dotsHtml(st.n,"zdts")+'<div class="zrec">'+X2("Record: ","Record: ")+st.rec+' '+X2(st.rec===1?"week":"weken",st.rec===1?"week":"weeks")+'</div></div></div>';
+  h+='<div class="card zgl"><div class="zrg" style="background:conic-gradient(#ffc20e 0 '+pct+'deg,#e9e7df '+pct+'deg 360deg)"><div><b>'+st.week+'/'+g+'</b><small>'+X2("deze week","this week")+'</small></div></div><div class="zgb"><div class="name">'+X2("Weekdoel","Weekly goal")+'</div><p>'+(left<=0?X2("Doel gehaald! 🎉","Goal reached! 🎉"):X2("Nog "+left+(left===1?" check-in":" check-ins")+" tot je doel. Je hebt tot zondag.","Just "+left+(left===1?" check-in":" check-ins")+" to go. You have until Sunday."))+'</p><button data-chg="goal">'+X2("Doel aanpassen","Change goal")+'</button></div></div>';
+  setTimeout(msCheck,500);
+  return h
+}
+function openGoal(){
+  var g=getGoal(),m=$("modal"),b="";for(var i=1;i<=7;i++)b+='<button data-gset="'+i+'" class="'+(i===g?"on":"")+'">'+i+'</button>';
+  m.innerHTML='<div class="modal" id="ov"><div class="sheet" role="dialog" aria-label="'+X2("Weekdoel","Weekly goal")+'"><div class="row"><div class="name grow">'+X2("Weekdoel","Weekly goal")+'</div><button class="act" id="cx" aria-label="Sluiten">'+ic("x")+'</button></div><p class="meta">'+X2("Hoeveel check-ins wil je per week doen?","How many check-ins do you want per week?")+'</p><div class="zgopt">'+b+'</div></div></div>'
+}
+var MSL=[3,5,10,20,52];
+function msCheck(){
+  if(!loaded||S.gate!=="app"||!acct||$("modal").innerHTML)return;
+  var st=streakInfo();if(MSL.indexOf(st.n)<0||!st.done)return;
+  var key=st.n+":"+wkStart(Date.now());try{if(localStorage.getItem("ct_ms")===key)return;localStorage.setItem("ct_ms",key)}catch(e){return}
+  $("modal").innerHTML='<div class="modal" id="ov"><div class="sheet" role="dialog" aria-label="'+X2("Reeks","Streak")+'"><div class="zmsh"><div class="zmc"><i>🔥</i><b>'+st.n+'</b></div><h3>'+st.n+" "+X2("weken op rij!","weeks in a row!")+'</h3><p>'+X2("Je hebt "+st.n+" weken achter elkaar chips beoordeeld.","You have rated chips "+st.n+" weeks in a row.")+'</p>'+dotsHtml(st.n,"zmsd")+'<button class="btn full" data-chg="share" style="margin-bottom:8px">'+X2("Deel je reeks","Share your streak")+'</button><button class="lnk" data-chg="close">'+X2("Sluiten","Close")+'</button></div></div></div>'
+}
+function shareStreak(){
+  var n=streakInfo().n,t=X2("Ik heb "+n+" weken op rij chips beoordeeld op Chipstrack! 🔥","I have rated chips "+n+" weeks in a row on Chipstrack! 🔥"),u=location.origin+"/";
+  if(navigator.share){navigator.share({text:t,url:u}).catch(function(){})}
+  else{try{navigator.clipboard.writeText(t+" "+u);toast(X2("Gekopieerd","Copied"))}catch(e){}}
+}
+var CHG=[
+ {k:["pittig","spicy","hot","chili","chilli","jalap","habanero","sriracha","heatwave","peper"],e:"🌶️",nl:["Probeer iets pittigs","Check deze week een pittige chips in."],en:["Try something spicy","Check in a spicy chips this week."]},
+ {k:["paprika"],e:"🫑",nl:["Paprika-week","Check deze week een chips met paprika in."],en:["Paprika week","Check in a paprika chips this week."]},
+ {k:["kaas","cheese","cheddar","nacho"],e:"🧀",nl:["Kaas-week","Check deze week een chips met kaas in."],en:["Cheese week","Check in a cheese chips this week."]},
+ {k:["naturel","zout","salt","original","classic"],e:"🧂",nl:["Terug naar de basis","Check deze week een naturel of gezouten chips in."],en:["Back to basics","Check in a plain or salted chips this week."]},
+ {k:["ribbel","ridge","ribbed","ribbel"],e:"〰️",nl:["Ribbel-week","Check deze week een ribbelchips in."],en:["Ridged week","Check in a ridged chips this week."]},
+ {k:["bbq","barbecue","smoke","rook"],e:"🔥",nl:["Barbecue-week","Check deze week een barbecue- of rookchips in."],en:["Barbecue week","Check in a barbecue or smoky chips this week."]},
+ {k:["tortilla","nacho","maïs","mais","corn"],e:"🌽",nl:["Tortilla-week","Check deze week een tortillachips in."],en:["Tortilla week","Check in a tortilla chips this week."]},
+ {k:["zeewier","seaweed","kimchi","wasabi","sesam","soja","soy"],e:"🌏",nl:["Smaak van ver weg","Check deze week een chips met een Aziatische smaak in."],en:["Flavours from afar","Check in a chips with an Asian flavour this week."]},
+ {k:[],e:"✨",nl:["Probeer iets nieuws","Check deze week een chips in die je nog nooit hebt gegeten."],en:["Try something new","Check in a chips you have never had before."]}
+];
+function chgTxt(p){var pr=PR[p.pid];return pr?(pr.brand+" "+pr.variant+" "+pr.flavor+" "+pr.type).toLowerCase():""}
+function chgMatch(c,p){if(!c.k.length){return D.posts.filter(function(q){return q.uid===p.uid&&q.pid===p.pid&&q.ts<wkStart(Date.now())}).length===0}var t=chgTxt(p);return c.k.some(function(w){return t.indexOf(w)>=0})}
+function chgCard(){
+  var cur=wkStart(Date.now()),c=CHG[Math.round(cur/6048e5)%CHG.length],tt=LANG==="en"?c.en:c.nl;
+  var ps=D.posts.filter(function(p){return p.ts>=cur&&chgMatch(c,p)}),us=[],seen={};
+  ps.forEach(function(p){if(!seen[p.uid]){seen[p.uid]=1;us.push(p.uid)}});
+  var mine=ps.filter(function(p){return p.uid===uid}).sort(function(a,b){return b.ts-a.ts})[0],days=Math.max(1,Math.ceil((wkAdd(cur,1)-Date.now())/864e5));
+  var friends=us.slice().sort(function(a,b){return (b===uid)-(a===uid)}).slice(0,4);
+  var h='<div class="zchg"><div class="zck">'+X2("UITDAGING VAN DE WEEK","CHALLENGE OF THE WEEK")+'</div><div class="zct">'+esc(tt[0])+' '+c.e+'</div><div class="zcd">'+esc(tt[1])+'</div><div class="zcr"><div class="zcs">'+friends.map(function(u){return avatar(u)}).join("")+'</div><div class="zcx"><b>'+us.length+' '+(us.length===1?X2("doet mee","joined"):X2("doen mee","joined"))+'</b> · '+X2(days===1?"nog 1 dag":"nog "+days+" dagen",days===1?"1 day left":days+" days left")+'</div>';
+  if(!mine)h+='<button class="zcb" data-chg="join">'+X2("Doe mee","Join in")+'</button>';
+  h+='</div>';
+  if(mine){var pr=PR[mine.pid];h+='<div class="zcm">✓ '+X2("Gedaan: ","Done: ")+'<b>'+esc(pr?pr.brand+" "+pr.flavor:"")+'</b>'+(mine.rating?' · '+(+mine.rating).toFixed(1)+' ★':'')+'</div>'}
+  return h+'</div>'
+}
+
 function weekly(){
   var cut=Date.now()-6048e5,w=D.posts.filter(function(p){return p.ts>=cut});if(!w.length)return "";
   var g={},us={},best=null,top=null;
@@ -852,7 +939,7 @@ function weekly(){
 /* ---------- schermen ---------- */
 function feedHtml(){
   var h='<div class="seg"><button data-fd="all" class="'+(S.fd==="all"?"on":"")+'">Iedereen</button><button data-fd="fr" class="'+(S.fd==="fr"?"on":"")+'">Vrienden</button></div>';
-  if(S.fd==="all"&&!filterActive(S.flt))h+=weekly();
+  if(S.fd==="all"&&!filterActive(S.flt))h+=chgCard()+weekly();
   var l=feedList(S.flt,S.fd);
   if(!D.posts.length)h+='<div class="card"><div class="name">Nog geen chips ingecheckt</div><p>Wees de eerste: tik op Review en beoordeel je favoriete zak.</p></div>';
   else if(!l.length)h+='<div class="card"><div class="name">Niets gevonden</div><p>'+(S.fd==="fr"&&!filterActive(S.flt)?"Volg gebruikers via Zoeken of met de knop Volgen op een check-in. Wat zij inchecken verschijnt hier.":"Pas je filters aan om meer check-ins te zien.")+'</p></div>';
@@ -1069,7 +1156,7 @@ function profileHtml(u,tabMode){
   var h=back+'<div class="card row">'+avatar(u,"big")+'<div class="grow"><div class="name">'+esc(p.username)+(u===uid?" ("+TT("Jij")+")":"")+(p.admin?' <span class="chip" style="font-size:.7rem;padding:2px 8px;vertical-align:middle">Moderator</span>':'')+'</div>'+(fn?'<div class="meta">'+esc(fn)+'</div>':'')+(p.country&&ctName(p.country)?'<div class="meta">'+ctFlag(p.country)+' '+esc(ctName(p.country))+'</div>':'')+'</div></div>';
   if(u===uid)h+='<div class="row" style="margin-bottom:12px"><button class="btn grow" data-edit="1">'+ic("edit")+' Profiel bewerken</button><button class="btn ghost" data-inv="1">Uitnodigen</button></div>'+(PM[uid]&&PM[uid].admin?'<button class="btn full" data-adm="1" style="margin-bottom:12px">Moderatie</button>':'')+'';
   else h+='<button class="btn full" data-fol="'+esc(u)+'" style="margin-bottom:12px">'+(following(u)?"Volgend ✓":"Volgen")+'</button>'+(acct?'<button class="lnk" data-um="'+esc(u)+'" style="margin:-4px 0 12px">Melden of blokkeren</button>':'');
-  h+=wrapCard(u)+topHtml(u)+compareHtml(u)+badgesHtml(u);
+  h+=(u===uid?streakCards():"")+wrapCard(u)+topHtml(u)+compareHtml(u)+badgesHtml(u);
   h+='<div class="stat"><div><b>'+mine.length+'</b>check-ins</div><div><b>'+keys(us).length+'</b>chips</div><div><b>'+(av?av.toFixed(1):"–")+'</b>gemiddeld</div></div>';
   var pt=S.pt||"ci";if(pt==="wl"&&u!==uid)pt="ci";
   h+='<div class="tabs">'+[["ci","Check-ins"]].concat(u===uid?[["wl","Wishlist"]]:[]).concat([["ls","Lijsten"]]).map(function(x){return '<button data-pt="'+x[0]+'" class="'+(pt===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div>';
@@ -2580,7 +2667,9 @@ function boot(){
 document.addEventListener("click",function(e){
   var t=e.target.closest("button");if(!t||t.closest("#gate")&&!t.dataset.g)return;
   var d=t.dataset;
-  if(d.frs){stopScan();S.det=null;S.stack=[];S.tab="vrienden";render();window.scrollTo(0,0)}
+  if(d.chg){if(d.chg==="join"){if(gate())openCode()}else if(d.chg==="goal")openGoal();else if(d.chg==="share")shareStreak();else if(d.chg==="close")closeModal()}
+  else if(d.gset){try{localStorage.setItem("ct_goal",d.gset)}catch(e){}closeModal();render()}
+  else if(d.frs){stopScan();S.det=null;S.stack=[];S.tab="vrienden";render();window.scrollTo(0,0)}
   else if(d.fv){S.fv=d.fv;render()}
   else if(d.tab){stopScan();S.det=null;S.tab=d.tab;render();window.scrollTo(0,0)}
   else if(t.id==="addb"){if(gate())openCode()}
