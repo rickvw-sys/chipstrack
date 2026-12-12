@@ -608,11 +608,11 @@ label .lh{display:block;font-weight:500;font-size:.78rem;color:var(--mut);margin
 .zgl .zgb{flex:1;min-width:0}.zgl .zgb p{font-size:13px;opacity:.7;margin:2px 0 8px}
 .zgl .zgb button{background:#ffc20e;color:#141414;border-radius:12px;padding:6px 12px;font-weight:800;font-size:12.5px}
 .zgopt{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.zgopt button{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:14px;background:#f3f2ec;font-weight:800;font-size:18px}.zgopt button.on{background:#ffc20e}
-.zchg{background:#ffc20e;color:#141414;border-radius:24px;padding:16px;margin-bottom:14px;box-shadow:inset 0 0 0 3px #141414,5px 5px 0 #141414}
-.zchg .zck{font-size:11px;font-weight:800;letter-spacing:.09em;opacity:.7}.zchg .zct{font-size:23px;font-weight:800;line-height:1.1;margin:4px 0 5px}.zchg .zcd{font-size:13px;opacity:.85;margin-bottom:12px}
-.zchg .zcr{display:flex;align-items:center;gap:10px}.zchg .zcs{display:flex}.zchg .zcs .av{width:30px;height:30px;font-size:12px;border:2px solid #ffc20e;margin-left:-9px}.zchg .zcs .av:first-child{margin-left:0}
-.zchg .zcx{font-size:12.5px;flex:1}.zchg .zcb{background:#141414;color:#ffc20e;border-radius:13px;padding:8px 14px;font-weight:800;font-size:13.5px}
-.zchg .zcm{margin-top:10px;background:#fff8;border-radius:14px;padding:8px 10px;font-size:13px}
+.zchg{display:flex;align-items:center;gap:10px;background:#fff;color:#141414;border-radius:16px;padding:9px 12px;margin-bottom:10px;box-shadow:0 0 0 1.5px #ffc20e inset}
+.zchg .ze{width:34px;height:34px;border-radius:50%;background:#ffc20e;display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+.zchg .zm{flex:1;min-width:0}.zchg .zct{font-weight:800;font-size:14px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zchg .zcx{font-size:12px;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zchg .zcb{background:#141414;color:#ffc20e;border-radius:11px;padding:6px 11px;font-weight:800;font-size:12.5px;flex:none}.zchg .zok{font-weight:800;font-size:12.5px;flex:none;color:#2f7d32}
 .zmsh{text-align:center;padding:6px 4px 8px}.zmsh .zmc{width:112px;height:112px;border-radius:50%;margin:0 auto 10px;background:#ffc20e;box-shadow:0 0 0 6px #fff,0 0 0 10px #141414;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .zmsh .zmc i{font-style:normal;font-size:38px;line-height:1}.zmsh .zmc b{font-size:30px;line-height:1}.zmsh h3{font-size:24px;margin:8px 0 4px}.zmsh p{opacity:.7;margin:0 0 14px}.zmsh .zmsd{justify-content:center;margin-bottom:16px}
 </style>
@@ -916,15 +916,11 @@ function chgTxt(p){var pr=PR[p.pid];return pr?(pr.brand+" "+pr.variant+" "+pr.fl
 function chgMatch(c,p){if(!c.k.length){return D.posts.filter(function(q){return q.uid===p.uid&&q.pid===p.pid&&q.ts<wkStart(Date.now())}).length===0}var t=chgTxt(p);return c.k.some(function(w){return t.indexOf(w)>=0})}
 function chgCard(){
   var cur=wkStart(Date.now()),c=CHG[Math.round(cur/6048e5)%CHG.length],tt=LANG==="en"?c.en:c.nl;
-  var ps=D.posts.filter(function(p){return p.ts>=cur&&chgMatch(c,p)}),us=[],seen={};
-  ps.forEach(function(p){if(!seen[p.uid]){seen[p.uid]=1;us.push(p.uid)}});
-  var mine=ps.filter(function(p){return p.uid===uid}).sort(function(a,b){return b.ts-a.ts})[0],days=Math.max(1,Math.ceil((wkAdd(cur,1)-Date.now())/864e5));
-  var friends=us.slice().sort(function(a,b){return (b===uid)-(a===uid)}).slice(0,4);
-  var h='<div class="zchg"><div class="zck">'+X2("UITDAGING VAN DE WEEK","CHALLENGE OF THE WEEK")+'</div><div class="zct">'+esc(tt[0])+' '+c.e+'</div><div class="zcd">'+esc(tt[1])+'</div><div class="zcr"><div class="zcs">'+friends.map(function(u){return avatar(u)}).join("")+'</div><div class="zcx"><b>'+us.length+' '+(us.length===1?X2("doet mee","joined"):X2("doen mee","joined"))+'</b> · '+X2(days===1?"nog 1 dag":"nog "+days+" dagen",days===1?"1 day left":days+" days left")+'</div>';
-  if(!mine)h+='<button class="zcb" data-chg="join">'+X2("Doe mee","Join in")+'</button>';
-  h+='</div>';
-  if(mine){var pr=PR[mine.pid];h+='<div class="zcm">✓ '+X2("Gedaan: ","Done: ")+'<b>'+esc(pr?pr.brand+" "+pr.flavor:"")+'</b>'+(mine.rating?' · '+(+mine.rating).toFixed(1)+' ★':'')+'</div>'}
-  return h+'</div>'
+  var ps=D.posts.filter(function(p){return p.ts>=cur&&chgMatch(c,p)}),seen={},n=0;
+  ps.forEach(function(p){if(!seen[p.uid]){seen[p.uid]=1;n++}});
+  var mine=!!ps.filter(function(p){return p.uid===uid})[0],days=Math.max(1,Math.ceil((wkAdd(cur,1)-Date.now())/864e5));
+  var info=n+" "+(n===1?X2("doet mee","joined"):X2("doen mee","joined"))+" · "+X2(days===1?"nog 1 dag":"nog "+days+" dagen",days===1?"1 day left":days+" days left");
+  return '<div class="zchg"><div class="ze">'+c.e+'</div><div class="zm"><div class="zct">'+esc(tt[0])+'</div><div class="zcx">'+info+'</div></div>'+(mine?'<span class="zok">✓ '+X2("Gedaan","Done")+'</span>':'<button class="zcb" data-chg="join">'+X2("Doe mee","Join in")+'</button>')+'</div>'
 }
 
 function weekly(){
@@ -1528,7 +1524,20 @@ function stopScan(){if(scanner){var s=scanner;scanner=null;s.stop().then(functio
 function scan(el,cb){
   if(!window.Html5Qrcode){toast("Scanner niet beschikbaar. Typ de barcode in.");return}
   stopScan();var s=new Html5Qrcode(el);scanner=s;
-  s.start({facingMode:"environment"},{fps:10,qrbox:{width:250,height:120}},function(t){stopScan();cb(t)},function(){}).catch(function(){scanner=null;toast("Camera niet beschikbaar. Typ de barcode in.")});
+  s.start({facingMode:"environment"},{fps:10,qrbox:{width:250,height:120}},function(t){stopScan();cb(t)},function(){}).catch(function(e){scanner=null;scanFallback(el,cb,e)});
+}
+function scanFallback(el,cb,e){
+  var r=$(el);
+  if(!r){toast(X2("Camera niet beschikbaar. Typ de barcode in.","Camera not available. Type the barcode in."));return}
+  var den=e&&/NotAllowed|Permission|denied/i.test(String((e&&e.name)||"")+" "+String((e&&e.message)||e));
+  r.innerHTML='<p class="meta" style="margin:8px 0">'+X2(den?"Geen toegang tot de live camera. Maak een foto van de barcode, of typ hem hieronder in.":"De live camera is niet beschikbaar. Maak een foto van de barcode, of typ hem hieronder in.",den?"No access to the live camera. Take a photo of the barcode, or type it in below.":"The live camera is not available. Take a photo of the barcode, or type it in below.")+'</p><button class="btn full" id="pfb" style="margin-bottom:8px">📷 '+X2("Foto van barcode nemen","Take a photo of the barcode")+'</button><input id="pfi" type="file" accept="image/*" capture="environment" hidden><div id="pfh" hidden></div>';
+  $("pfb").onclick=function(){$("pfi").click()};
+  $("pfi").onchange=function(){
+    var f=this.files&&this.files[0];this.value="";if(!f||!window.Html5Qrcode)return;
+    var b=$("pfb");b.disabled=true;b.textContent=X2("Barcode lezen…","Reading barcode…");
+    var done=function(){b.disabled=false;b.textContent="📷 "+X2("Foto van barcode nemen","Take a photo of the barcode")};
+    new Html5Qrcode("pfh").scanFile(f,false).then(function(t){done();cb(t)}).catch(function(){done();toast(X2("Geen barcode gevonden. Probeer het dichterbij, of typ hem in.","No barcode found. Try again closer up, or type it in."))})
+  };
 }
 
 /* ---------- landkeuze met zoeklijst ---------- */
