@@ -2438,7 +2438,17 @@ function editProduct(id){
 var VAPID="BGl6GtLrjkHYnxoCsirPl-r7VEwlCG-n0TVehkPJXckIIePhTdyHUHwRCYQo7ZcQGib8MD9LsYopfCowKQ6gTzE",PSY="";
 function b64u(s){var p="=".repeat((4-s.length%4)%4),b=(s+p).replace(/-/g,"+").replace(/_/g,"/"),r=atob(b),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
 function pushOk(){return !CFG_MISSING&&location.protocol!=="file:"&&"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window}
-if("serviceWorker" in navigator&&location.protocol!=="file:")window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
+if("serviceWorker" in navigator&&location.protocol!=="file:")window.addEventListener("load",function(){
+var had=!!navigator.serviceWorker.controller,done=false,hid=0;
+function busy(){return !!document.querySelector("#modal .modal,#modal2 .modal")||(document.activeElement&&/^(TEXTAREA|INPUT)$/.test(document.activeElement.tagName)&&document.activeElement.value)}
+navigator.serviceWorker.addEventListener("controllerchange",function(){if(!had||done)return;done=true;location.reload()});
+navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){
+r.update().catch(function(){});
+document.addEventListener("visibilitychange",function(){
+if(document.hidden){hid=Date.now();return}
+r.update().catch(function(){});
+if(hid&&Date.now()-hid>120000&&!busy()){hid=0;location.reload()}else hid=0});
+}).catch(function(){})});
 async function pushSub(){var reg=await navigator.serviceWorker.ready;return {reg:reg,sub:await reg.pushManager.getSubscription()}}
 async function pushOn(){
   var perm=Notification.permission==="granted"?"granted":await Notification.requestPermission();
