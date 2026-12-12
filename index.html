@@ -71,6 +71,7 @@ P(/^(Smaak|Bite) ([\d.]+)(?:\s+·\s+(Smaak|Bite) ([\d.]+))?$/,function(a,b,c,d){
 P(/^door (.+) · (\d+) chips$/,function(a,b){return "by "+a+" · "+b+" chips"});
 P(/^Drukste maand: (.+)$/,function(a){return "Busiest month: "+a});
 P(/^heeft je getagd bij (.+)\. Check ze ook in!$/,function(a){return "tagged you at "+a+". Check them in too!"});
+P(/^heeft (.+) ingecheckt$/,function(a){return "checked in "+a});
 P(/^ingecheckt \(([\d.]+) ★\)\. Deze staat op jouw wishlist\.$/,function(a){return "("+a+" ★). This one is on your wishlist."});
 P(/^Chipsjaar van (.+)$/,function(a){return "Chips year of "+a});
 
@@ -579,7 +580,20 @@ article.card .rev{margin:0 0 8px}
 article.card .pill{padding:10px}
 .tset{display:inline-flex;align-items:center;gap:10px}
 .setl{display:grid;gap:8px}.setpf{padding:8px 2px;border-bottom:1px solid var(--line);cursor:pointer}.setpf input{width:22px;height:22px;accent-color:#141414}
-label .lh{display:block;font-weight:500;font-size:.78rem;color:var(--mut);margin-top:2px;letter-spacing:0}</style>
+label .lh{display:block;font-weight:500;font-size:.78rem;color:var(--mut);margin-top:2px;letter-spacing:0}
+.nt2{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;border-radius:16px;background:#f5f4ef;margin-top:8px;cursor:pointer}
+.nt2.new{background:#fff3c4}
+.nt2 .nav{position:relative;flex:none;width:46px;height:46px}
+.nt2 .nav .av{width:46px;height:46px;font-size:1.1rem;overflow:hidden;border-radius:50%}
+.nt2 .nav .av img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.nbd{position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2.5px solid #fff;color:#fff;font-weight:800;font-size:12px;line-height:1;font-style:normal}
+.nbd svg{width:11px;height:11px;display:block}
+.nbd.b-like{background:#e5484d}.nbd.b-cm{background:#2e9d44}.nbd.b-tag{background:#2f7fe0}.nbd.b-wl{background:#f5a300}.nbd.b-post{background:#141414}
+.ntx{flex:1;min-width:0;font-size:.95rem;line-height:1.3}
+.ntx small{display:block;margin-top:3px;opacity:.65;font-size:.82rem}
+.nt2.new .ntx small{opacity:1;color:#9a6a00;font-weight:700}
+.ndot{width:11px;height:11px;border-radius:50%;background:#ffb800;flex:none}
+</style>
 </head>
 <body>
 <div id="gate"></div>
@@ -1110,11 +1124,14 @@ function renderTop(){
 
 /* ---------- vensters ---------- */
 function closeModal(el){$(el||"modal").innerHTML=""}
+var NTI={like:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 21s-7.5-4.8-9.6-9.5C.9 8.1 3 4.5 6.6 4.5c2.1 0 3.6 1.1 5.4 3 1.8-1.9 3.3-3 5.4-3 3.6 0 5.7 3.6 4.2 7C19.5 16.2 12 21 12 21z"/></svg>',cm:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M3 4h18v12H10l-5 4.5V16H3z"/></svg>',tag:"@",wl:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M6 3h12v18l-6-4.2L6 21z"/></svg>',post:'<svg viewBox="0 0 24 24" fill="none" stroke="#ffc20e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>'};
+function ntRel(ts){var s=(Date.now()-ts)/1000,en=LANG==="en";if(s<60)return en?"Just now":"Zojuist";if(s<3600)return Math.floor(s/60)+" min";if(s<86400)return Math.floor(s/3600)+(en?" h":" u");if(s<604800)return Math.floor(s/86400)+" d";return when(ts)}
 function openNotifs(){
   var m=$("modal"),seen=acct?getSeen():0,l=notifs(),h="";
   l.forEach(function(n,i){var who=esc(uname(n.u)),t=esc(n.p.brand+" "+n.p.flavor);
-    var txt=n.t==="like"?'<b>'+who+'</b> vond jouw check-in van '+t+' leuk':n.t==="cm"?'<b>'+who+'</b> reageerde op jouw check-in van '+t+': '+esc(n.x):n.t==="tag"?'<b>'+who+'</b> heeft je getagd bij '+t+'. Check ze ook in!':n.t==="wl"?'🔖 <b>'+who+'</b> heeft <b>'+t+'</b> ingecheckt ('+(+n.p.rating).toFixed(1)+' ★). Deze staat op jouw wishlist.':'<b>'+who+'</b> heeft '+t+' ingecheckt';
-    h+='<button class="nt'+(n.ts>seen?" new":"")+'" data-nt="'+i+'"><span>'+txt+'</span><small>'+(n.ts?when(n.ts):"Eerder")+'</small></button>'});
+    var txt=n.t==="like"?'<b>'+who+'</b> vond jouw check-in van '+t+' leuk':n.t==="cm"?'<b>'+who+'</b> reageerde op jouw check-in van '+t+': '+esc(n.x):n.t==="tag"?'<b>'+who+'</b> heeft je getagd bij '+t+'. Check ze ook in!':n.t==="wl"?'<b>'+who+'</b> heeft <b>'+t+'</b> ingecheckt ('+(+n.p.rating).toFixed(1)+' ★). Deze staat op jouw wishlist.':'<b>'+who+'</b> heeft '+t+' ingecheckt';
+    var nw=n.ts>seen;
+    h+='<div class="nt2'+(nw?" new":"")+'" role="button" tabindex="0" data-n2="'+i+'"><span class="nav">'+avatar(n.u)+'<i class="nbd b-'+n.t+'">'+(NTI[n.t]||"")+'</i></span><span class="ntx">'+txt+'<small>'+(n.ts?ntRel(n.ts):"Eerder")+'</small></span>'+(nw?'<i class="ndot"></i>':'')+'</div>'});
   if(!acct)h='<p class="meta">Log in om je meldingen te zien.</p>';
   else if(!l.length)h='<p class="meta">Nog geen meldingen. Hier zie je likes en reacties op je check-ins, en nieuwe check-ins van mensen die je volgt.</p>';
   m.innerHTML='<div class="modal" id="ov"><div class="sheet" role="dialog" aria-label="Meldingen"><div class="row"><div class="name grow">Meldingen</div><button class="act" id="cx" aria-label="Sluiten">'+ic("x")+'</button></div><div id="pushbox"></div>'+h+'</div></div>';
@@ -1122,6 +1139,11 @@ function openNotifs(){
   S.nl=l;
   if(acct){try{localStorage.setItem("cs_seen_"+uid,String(Date.now()))}catch(e){}}
   function close(){closeModal();render()}
+  function go(row){var nn=S.nl[+row.dataset.n2];if(!nn)return;if(nn.t==="tag"){closeModal();openForm("",nn.p.pid);return}openCheckin(nn.p.id,nn.t)}
+  Array.prototype.forEach.call(m.querySelectorAll(".nt2"),function(r){
+    r.addEventListener("click",function(e){if(e.target.closest("button"))return;go(r)});
+    r.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();go(r)}});
+  });
   $("cx").onclick=close;$("ov").onclick=function(e){if(e.target.id==="ov")close()};
 }
 function openComments(pid){
