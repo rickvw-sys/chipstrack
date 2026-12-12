@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /chips/
+Disallow: /c/
+Disallow: /u/
+Sitemap: https://app.chipstrack.nl/sitemap.xml
