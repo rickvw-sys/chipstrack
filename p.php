@@ -1,20 +1,14 @@
 <?php
 // Chipstrack: publieke chipspagina (/chips/<id>-<naam>) voor Google en delen. Plesk/PHP.
-$SB   = getenv("CT_SB") ?: "https://cjnixgeeqsezrepwkwfm.supabase.co";
-$KEY  = "sb_publishable_7_ECMcbL-K_Ma-EvzBVeqw_EfH9EgKC";
+require_once __DIR__ . '/server/lib.php';
 $HOST = preg_replace('/[^a-z0-9.\-:]/i', '', $_SERVER['HTTP_HOST'] ?? 'app.chipstrack.nl');
-$SITE = (getenv("CT_SB") ? "http://" : "https://") . $HOST;
+$SITE = "https://" . $HOST;
 $MINR = 3; // pas vanaf zoveel beoordelingen sterren in Google (schema.org) tonen
 
 function esc($s) { return htmlspecialchars((string)($s ?? ""), ENT_QUOTES, 'UTF-8'); }
-function rest($path) {
-    global $SB, $KEY;
-    $ch = curl_init("$SB/rest/v1/$path");
-    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 5, CURLOPT_HTTPHEADER => ["apikey: $KEY", "Authorization: Bearer $KEY"]]);
-    $b = curl_exec($ch); $c = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
-    return $c === 200 ? json_decode($b, true) : null;
+function ok_img($u) {
+    global $SITE; return is_string($u) && valid_photo_url($u) && is_file(__DIR__ . $u) ? $SITE . $u : "";
 }
-function ok_img($u) { return is_string($u) && preg_match('#^https://[a-z0-9-]+\.supabase\.co/storage/v1/object/public/photos/#', $u) ? $u : ""; }
 function slug($s) {
     $s = strtolower(iconv("UTF-8", "ASCII//TRANSLIT//IGNORE", (string)$s));
     return trim(preg_replace('/[^a-z0-9]+/', '-', $s), "-");
@@ -32,9 +26,11 @@ function notfound() {
 
 $id = strtolower(trim($_GET['id'] ?? ""));
 if (!preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/', $id)) notfound();
-$p = rest("products?id=eq.$id&select=id,brand,variant,flavor,type,size_g,photo&limit=1");
-$p = $p[0] ?? null; if (!$p) notfound();
-$cs = rest("checkins?product_id=eq.$id&select=rating,taste,texture,review,created_at&order=created_at.desc&limit=300") ?: [];
+$p = null;
+try { $p = q1("SELECT id, brand, variant, flavor, type, size_g, photo FROM products WHERE id = ?", [$id]); } catch (Throwable $e) {}
+if (!$p) notfound();
+$cs = [];
+try { $cs = q("SELECT rating, taste, texture, review, created_at FROM checkins WHERE product_id = ? ORDER BY created_at DESC LIMIT 300", [$id])->fetchAll(); } catch (Throwable $e) {}
 
 $n = count($cs); $sum = 0; $st = 0; $sn = 0; $tx = 0; $tn = 0;
 foreach ($cs as $c) {
