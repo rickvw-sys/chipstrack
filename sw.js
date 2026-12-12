@@ -1,5 +1,5 @@
 // Chipstrack service worker: offline-schil, pushmeldingen en openen van een check-in bij een tik op een melding.
-var CACHE = "chipstrack-v23";
+var CACHE = "chipstrack-v25";
 var SHELL = ["./", "index.html", "db.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "privacy.html", "voorwaarden.html"];
 
 self.addEventListener("install", function (e) {
@@ -63,7 +63,8 @@ self.addEventListener("push", function (e) {
     self.registration.showNotification(d.title || "Chipstrack", {
       body: d.body || "",
       tag: d.tag || undefined,
-      icon: "icon-192.png",
+      icon: d.icon || "icon-192.png",
+      image: d.image || undefined,
       badge: "icon-192.png",
       data: { url: d.url || "./" }
     })
