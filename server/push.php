@@ -87,6 +87,14 @@ function push_notify(array $userIds, array $msg, string $kind): int {
     return $sent;
 }
 
+// Absolute URL van een eigen foto (/photos/<uuid>/bestand) voor in de melding, of '' als er geen geldige foto is.
+function push_photo($u): string {
+    return (is_string($u) && valid_photo_url($u)) ? site_url() . $u : '';
+}
+function push_avatar(string $userId): string {
+    return push_photo(qv('SELECT avatar_url FROM profiles WHERE id = ?', [$userId]));
+}
+
 // Zelfde regels als de oude send-push-functie: like, reactie, tag of nieuwe check-in.
 function push_event(string $table, array $rec): void {
     $uname = fn($id) => qv('SELECT username FROM profiles WHERE id = ?', [$id]) ?? 'Iemand';
@@ -98,7 +106,7 @@ function push_event(string $table, array $rec): void {
         if (!$ck || $ck['user_id'] === $rec['tagged_user_id']) return;
         $prod = $ck['brand'] !== null ? $ck['brand'] . ' ' . $ck['flavor'] : 'chips';
         push_notify([$rec['tagged_user_id']], ['title' => 'Chipstrack', 'body' => $uname($ck['user_id']) . " heeft je getagd bij $prod. Check ze ook in!",
-            'tag' => 'checkin-' . $rec['checkin_id'], 'url' => './?c=' . $rec['checkin_id'] . '&k=tag'], 'tag');
+            'tag' => 'checkin-' . $rec['checkin_id'], 'icon' => push_avatar($ck['user_id']), 'url' => './?c=' . $rec['checkin_id'] . '&k=tag'], 'tag');
         return;
     }
     $actor = $rec['user_id'];
@@ -108,13 +116,15 @@ function push_event(string $table, array $rec): void {
         $ids = q('SELECT follower_id FROM follows WHERE followed_id = ?', [$actor])->fetchAll(PDO::FETCH_COLUMN);
         $ids = array_filter($ids, fn($i) => $i !== $actor);
         $name = $p ? $p['brand'] . ' ' . $p['flavor'] : 'nieuwe chips';
-        push_notify($ids, ['title' => 'Chipstrack', 'body' => "$who heeft $name ingecheckt", 'tag' => 'checkin-' . $rec['id'], 'url' => './?c=' . $rec['id'] . '&k=post'], 'post');
+        $img = push_photo(qv('SELECT photo FROM checkins WHERE id = ?', [$rec['id']]));
+        push_notify($ids, ['title' => 'Chipstrack', 'body' => "$who heeft $name ingecheckt", 'tag' => 'checkin-' . $rec['id'],
+            'icon' => push_avatar($actor), 'image' => $img, 'url' => './?c=' . $rec['id'] . '&k=post'], 'post');
         return;
     }
     $ck = $prodOf($rec['checkin_id']);
     if (!$ck || $ck['user_id'] === $actor) return;
     $prod = $ck['brand'] !== null ? $ck['brand'] . ' ' . $ck['flavor'] : 'je chips';
     $body = $table === 'likes' ? "$who vond jouw check-in van $prod leuk" : "$who reageerde op $prod: " . mb_substr((string)($rec['body'] ?? ''), 0, 100, 'UTF-8');
-    push_notify([$ck['user_id']], ['title' => 'Chipstrack', 'body' => $body, 'tag' => $table . '-' . $rec['checkin_id'],
+    push_notify([$ck['user_id']], ['title' => 'Chipstrack', 'body' => $body, 'tag' => $table . '-' . $rec['checkin_id'], 'icon' => push_avatar($actor),
         'url' => './?c=' . $rec['checkin_id'] . '&k=' . ($table === 'likes' ? 'like' : 'cm')], $table === 'likes' ? 'like' : 'cm');
 }
