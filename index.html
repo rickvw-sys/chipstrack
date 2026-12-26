@@ -3,6 +3,18 @@
 <head>
 <meta charset="utf-8">
 <script>
+/* Anonieme foutmeldingen naar /log.php (geen account, geen IP). Max 5 per bezoek. */
+var APPV="v26",ERRN=0,ERRS={};
+function logErr(msg,src){try{
+  msg=String(msg||"").slice(0,300);
+  if(!msg||/^Script error\.?$/i.test(msg)||/ResizeObserver loop|Failed to fetch|NetworkError|Load failed/i.test(msg))return;
+  var k=msg+"|"+(src||"");if(ERRS[k]||ERRN>=5)return;ERRS[k]=1;ERRN++;
+  var b=JSON.stringify({v:APPV,m:msg,s:String(src||"").slice(0,160),l:(navigator.language||"").slice(0,10),u:(navigator.userAgent||"").slice(0,140),p:location.pathname.slice(0,60)});
+  if(navigator.sendBeacon)navigator.sendBeacon("/log.php",new Blob([b],{type:"application/json"}));else fetch("/log.php",{method:"POST",body:b,keepalive:true})
+}catch(e){}}
+window.addEventListener("error",function(e){logErr(e.message,String(e.filename||"").split("/").pop()+":"+(e.lineno||0))});
+window.addEventListener("unhandledrejection",function(e){var r=e.reason;logErr("promise: "+(r&&r.name?r.name+" "+(r.message||""):String(r)),"")});
+
 // ===== Adres van de eigen server (Plesk). De instellingen zelf staan in server/config.php =====
 var API_URL="/server/api.php";
 // Optioneel: je e-mailadres voor vragen over privacy (komt in de privacyverklaring)
@@ -615,6 +627,7 @@ label .lh{display:block;font-weight:500;font-size:.78rem;color:var(--mut);margin
 .zchg .zcb{background:#141414;color:#ffc20e;border-radius:11px;padding:6px 11px;font-weight:800;font-size:12.5px;flex:none}.zchg .zok{font-weight:800;font-size:12.5px;flex:none;color:#2f7d32}
 .zmsh{text-align:center;padding:6px 4px 8px}.zmsh .zmc{width:112px;height:112px;border-radius:50%;margin:0 auto 10px;background:#ffc20e;box-shadow:0 0 0 6px #fff,0 0 0 10px #141414;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .zmsh .zmc i{font-style:normal;font-size:38px;line-height:1}.zmsh .zmc b{font-size:30px;line-height:1}.zmsh h3{font-size:24px;margin:8px 0 4px}.zmsh p{opacity:.7;margin:0 0 14px}.zmsh .zmsd{justify-content:center;margin-bottom:16px}
+.glang{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:16px;display:flex;gap:2px;background:#ffffffa0;border-radius:999px;padding:3px}.glang button{background:none;border-radius:999px;padding:6px 12px;font-weight:800;font-size:13px;color:#141414;min-width:44px;min-height:32px}.glang button.on{background:#141414;color:#ffc20e}
 </style>
 </head>
 <body>
@@ -1527,6 +1540,7 @@ function scan(el,cb){
   s.start({facingMode:"environment"},{fps:10,qrbox:{width:250,height:120}},function(t){stopScan();cb(t)},function(){}).catch(function(e){scanner=null;scanFallback(el,cb,e)});
 }
 function scanFallback(el,cb,e){
+  logErr("camera: "+String((e&&e.name)||"onbekend")+" "+String((e&&e.message)||"").slice(0,80),"scan");
   var r=$(el);
   if(!r){toast(X2("Camera niet beschikbaar. Typ de barcode in.","Camera not available. Type the barcode in."));return}
   var den=e&&/NotAllowed|Permission|denied/i.test(String((e&&e.name)||"")+" "+String((e&&e.message)||e));
@@ -2608,7 +2622,8 @@ function gateHtml(){
   return h+'<div class="gbox"><button class="gb pri" data-g="login">Inloggen</button><button class="gb" data-g="create">Account aanmaken</button><button class="gl" data-g="guest">Doorgaan als gast</button>'+m+'<p class="meta" style="margin:0;text-align:center">Als gast kun je alles bekijken. Inchecken, liken en reageren vraagt een account.</p></div>';
 }
 function copyHtml(){var h=(typeof COPYRIGHT_HOLDER==="string"&&COPYRIGHT_HOLDER.trim())?COPYRIGHT_HOLDER.trim():"";return '<p class="cpr">© '+new Date().getFullYear()+' Chipstrack'+(h?' · '+esc(h):'')+'. Alle rechten voorbehouden.</p>'}
-function showGate(){var g=$("gate");if(S.gate==="app"){g.style.display="none";g.innerHTML="";pushSync();setTimeout(tryPend,400);return}g.style.display="flex";g.innerHTML=gateHtml()+copyHtml()}
+function showGate(){var g=$("gate");if(S.gate==="app"){g.style.display="none";g.innerHTML="";pushSync();setTimeout(tryPend,400);return}g.style.display="flex";g.innerHTML=gateHtml()+copyHtml()+'<div class="glang" role="group" aria-label="Taal / Language"><button type="button" data-gl="nl"'+(LANG==="nl"?' class="on" aria-pressed="true"':' aria-pressed="false"')+'>NL</button><button type="button" data-gl="en"'+(LANG==="en"?' class="on" aria-pressed="true"':' aria-pressed="false"')+'>EN</button></div>';
+  Array.prototype.forEach.call(g.querySelectorAll("[data-gl]"),function(b){b.onclick=function(){if(b.dataset.gl!==LANG)setLang(b.dataset.gl)}})}
 async function authFn(body){
   try{return await SB.authFn(body)}catch(e){return {error:"net"}}
 }
